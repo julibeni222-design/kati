@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baireslots - Bonos y Juegos</title>
+  <meta name="description" content="Reclamá tu bono +35% de bienvenida. Atención personalizada por WhatsApp.">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      background: black;
+      overflow: hidden;
+      color: white;
+      cursor: default;
+    }
+
+    /* Partículas brillantes flotando */
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 215, 0, 0.8);
+      border-radius: 50%;
+      box-shadow: 0 0 12px gold;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    /* Botón brillante */
+    .glow-btn {
+      position: relative;
+      background: linear-gradient(90deg, #ff0000, #ff7300);
+      color: white;
+      font-weight: bold;
+      padding: 1rem 2rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(255, 115, 0, 0.7), 0 0 30px rgba(255, 0, 0, 0.5);
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 20;
+    }
+    .glow-btn:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 40px #ff7300, 0 0 80px #ff0000;
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #FFD700;
+      text-shadow: 2px 2px 6px black;
+    }
+    #countdown {
+      font-size: 1.5rem;
+      margin: 10px 0;
+    }
+
+    /* Modal WhatsApp */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+    }
+    .modal-content {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Fondo overlay */
+    .background-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 5;
+    }
+
+    /* Ruleta interactiva */
+    .roulette {
+      width: 160px;
+      height: 160px;
+      position: absolute;
+      left: 40px;
+      bottom: 40px;
+      z-index: 20;
+      filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+      transition: transform 0.1s linear;
+    }
+
+  </style>
+
+  <!-- Meta Pixel -->
+  <script>
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)
+    }(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+
+    fbq('init', '1804654787136659'); // tu ID de Pixel
+    fbq('track', 'PageView'); // contabiliza al cargar la página
+  </script>
+</head>
+<body>
+
+  <!-- Fondo -->
+  <div class="absolute inset-0">
+    <img src="A_digital_illustration_advertises_an_online_gaming.png" 
+         alt="Casino Hero" 
+         class="w-full h-full object-cover" />
+    <div class="background-overlay"></div>
+  </div>
+
+  <!-- Ruleta girando -->
+  <img src="https://i.ibb.co/D1L2M2c/roulette.png" alt="Ruleta" class="roulette" id="roulette">
+
+  <!-- Partículas -->
+  <div id="particles"></div>
+
+  <!-- Contenido Hero -->
+  <div class="hero">
+    <h1>🔥 Reclama tu +35% de Bienvenida 🔥</h1>
+    <div id="countdown"></div>
+    <button class="glow-btn" id="whatsappBtn">Enviar mensaje</button>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h2>¡Listo para reclamar tu bono!</h2>
+      <p>Te redirigiremos a WhatsApp en unos segundos...</p>
+    </div>
+  </div>
+
+  <script>
+    // Crear partículas
+    const container = document.getElementById('particles');
+    const particles = [];
+    for (let i = 0; i < 25; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = Math.random() * window.innerWidth + 'px';
+      sparkle.style.top = Math.random() * window.innerHeight + 'px';
+      container.appendChild(sparkle);
+      particles.push(sparkle);
+    }
+
+    // Animar partículas según mouse
+    document.addEventListener('mousemove', e => {
+      particles.forEach(p => {
+        const dx = e.clientX - parseFloat(p.style.left);
+        const dy = e.clientY - parseFloat(p.style.top);
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          p.style.transform = `translate(${dx*0.05}px, ${dy*0.05}px) scale(1.2)`;
+          p.style.opacity = '1';
+        } else {
+          p.style.transform = 'translate(0,0) scale(1)';
+          p.style.opacity = '0.8';
+        }
+      });
+    });
+
+    // Temporizador
+    function startCountdown() {
+      const end = new Date();
+      end.setHours(end.getHours() + 24);
+      function updateCountdown() {
+        const now = new Date();
+        const diff = end - now;
+        if (diff <= 0) return document.getElementById('countdown').innerHTML = "¡Última oportunidad!";
+        const hrs = Math.floor(diff / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById('countdown').innerHTML = `⏳ ${hrs}h ${mins}m ${secs}s restantes`;
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+    startCountdown();
+
+    // Ruleta interactiva
+    const roulette = document.getElementById('roulette');
+    document.addEventListener('mousemove', e => {
+      const centerX = roulette.offsetLeft + roulette.offsetWidth / 2;
+      const centerY = roulette.offsetTop + roulette.offsetHeight / 2;
+      const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+      roulette.style.transform = `rotate(${angle}deg)`;
+    });
+
+    // Botón WhatsApp con Meta Pixel
+    document.getElementById('whatsappBtn').addEventListener('click', function(){
+      document.getElementById('modal').style.display = 'flex';
+      fbq('track', 'Lead'); // solo al click
+      setTimeout(() => {
+        window.location.href = "https://wa.me/542236701866?text=Quiero%20reclamar%20mi%20bono%20+35%25";
+      }, 3000);
+    });
+  </script>
+
+</body>
+</html>
